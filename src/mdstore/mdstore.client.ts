@@ -485,6 +485,10 @@ export class MdstoreClient {
     return this.request<any[]>(apiKey, 'GET', MDSTORE_ROUTES.adminNiches());
   }
 
+  adminUpsertNiche(apiKey: string, niche: { slug: string; name_ar: string; name_fr: string; name_en: string; icon: string }, pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminUpsertNiche(), { ...niche, pin, challenge_token: challengeToken });
+  }
+
   adminUpdateTheme(apiKey: string, themeId: string, changes: { price?: number; isActive?: boolean; nicheId?: string | null; secondaryNicheIds?: string[]; isTesting?: boolean; ownerEmail?: string | null }, pin: string, challengeToken: string) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminUpdateTheme(themeId), defined({ ...changes, pin, challenge_token: challengeToken }));
   }

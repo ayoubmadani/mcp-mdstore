@@ -56,6 +56,26 @@ export class AdminThemesTool {
       });
 
     server.registerTool(
+      'admin_upsert_niche',
+      {
+        title: 'إنشاء مجال أو تعديله (أدمن)',
+        description:
+          'ينشئ مجالاً جديداً (niche) بالـ slug والاسم بالعربية والفرنسية والإنجليزية وأيقونة إيموجي؛ ' +
+          'إن كان الـ slug موجوداً يعدّل أسماءه وأيقونته. استدعِ admin_list_niches أولاً حتى لا تكرر مجالاً موجوداً. ' + PIN_HELP,
+        inputSchema: {
+          slug: z.string().regex(/^[a-z0-9]+(?:-{1,2}[a-z0-9]+)*$/).max(80).describe('مثال: ecommerce'),
+          name_ar: z.string().min(1).max(100),
+          name_fr: z.string().min(1).max(100),
+          name_en: z.string().min(1).max(100),
+          icon: z.string().min(1).max(60).describe('إيموجي، مثال: 🛒'),
+          ...PIN_FIELDS,
+        },
+      },
+      ({ pin, challenge_token, ...niche }) =>
+        withPin('admin_upsert_niche', niche, pin, challenge_token, (p, t) => this.mdstore.adminUpsertNiche(apiKey, niche, p, t)),
+    );
+
+    server.registerTool(
       'admin_list_themes',
       {
         title: 'كل الثيمات (أدمن)',

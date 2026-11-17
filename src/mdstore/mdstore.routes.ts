@@ -47,6 +47,7 @@ export const MDSTORE_ROUTES = {
   adminPinChallenge: () => '/admin-mcp/pin-challenge',
   adminThemeTypes: () => '/admin-mcp/theme-types',
   adminNiches: () => '/admin-mcp/niches',
+  adminUpsertNiche: () => '/admin-mcp/niches',
   adminCreateTheme: () => '/admin-mcp/themes',
   adminPublishThemeCode: () => '/admin-mcp/theme-code',
   adminThemes: () => '/admin-mcp/themes',
