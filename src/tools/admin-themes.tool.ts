@@ -56,6 +56,37 @@ export class AdminThemesTool {
       });
 
     server.registerTool(
+      'admin_list_theme_notes',
+      {
+        title: 'ملاحظات ثيم للتاجر (أدمن)',
+        description: 'يعرض ملاحظات الثيم التي تظهر للتاجر في إطار الثيم المفعّل بلوحة التحكم (كيف يظهر الثيم بأفضل شكل).',
+        inputSchema: { themeId: z.string().uuid().describe('من admin_list_themes') },
+      },
+      ({ themeId }) => toToolResult(() => this.mdstore.adminThemeNotes(apiKey, themeId)),
+    );
+
+    server.registerTool(
+      'admin_set_theme_notes',
+      {
+        title: 'كتابة ملاحظات ثيم للتاجر (أدمن)',
+        description:
+          'يستبدل كل ملاحظات الثيم بالقائمة المعطاة (بالترتيب). كل ملاحظة نص قصير عملي للتاجر بالعربية والفرنسية والإنجليزية ' +
+          '(مثل: «صور بخلفية شفافة تظهر كزجاجات في الواجهة»). قائمة فارغة = حذف كل الملاحظات. ' + PIN_HELP,
+        inputSchema: {
+          themeId: z.string().uuid().describe('من admin_list_themes'),
+          notes: z.array(z.object({
+            text_ar: z.string().min(1).max(1000),
+            text_fr: z.string().max(1000).optional(),
+            text_en: z.string().max(1000).optional(),
+          })).max(20),
+          ...PIN_FIELDS,
+        },
+      },
+      ({ themeId, notes, pin, challenge_token }) =>
+        withPin('admin_set_theme_notes', { themeId, notes }, pin, challenge_token, (p, t) => this.mdstore.adminSetThemeNotes(apiKey, themeId, notes, p, t)),
+    );
+
+    server.registerTool(
       'admin_upsert_niche',
       {
         title: 'إنشاء مجال أو تعديله (أدمن)',

@@ -48,6 +48,7 @@ export const MDSTORE_ROUTES = {
   adminThemeTypes: () => '/admin-mcp/theme-types',
   adminNiches: () => '/admin-mcp/niches',
   adminUpsertNiche: () => '/admin-mcp/niches',
+  adminThemeNotes: (id: string) => `/admin-mcp/themes/${id}/notes`,
   adminCreateTheme: () => '/admin-mcp/themes',
   adminPublishThemeCode: () => '/admin-mcp/theme-code',
   adminThemes: () => '/admin-mcp/themes',

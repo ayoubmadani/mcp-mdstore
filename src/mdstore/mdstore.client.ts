@@ -485,6 +485,14 @@ export class MdstoreClient {
     return this.request<any[]>(apiKey, 'GET', MDSTORE_ROUTES.adminNiches());
   }
 
+  adminThemeNotes(apiKey: string, themeId: string) {
+    return this.request<any[]>(apiKey, 'GET', MDSTORE_ROUTES.adminThemeNotes(themeId));
+  }
+
+  adminSetThemeNotes(apiKey: string, themeId: string, notes: { text_ar: string; text_fr?: string; text_en?: string }[], pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminThemeNotes(themeId), { notes, pin, challenge_token: challengeToken });
+  }
+
   adminUpsertNiche(apiKey: string, niche: { slug: string; name_ar: string; name_fr: string; name_en: string; icon: string }, pin: string, challengeToken: string) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminUpsertNiche(), { ...niche, pin, challenge_token: challengeToken });
   }
