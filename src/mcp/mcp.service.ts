@@ -15,6 +15,7 @@ import { ManageThemesTool } from '../tools/manage-themes.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
 import { AdminThemesTool } from '../tools/admin-themes.tool';
 import { AdminLocationsTool } from '../tools/admin-locations.tool';
+import { AdminBadWordsTool } from '../tools/admin-bad-words.tool';
 
 // مفتاح مدير المنصة — يرى أدوات الأدمن فقط، ومفتاح التاجر (mdk_) لا يراها أبداً
 export const isAdminKey = (apiKey: string) => apiKey.startsWith('mdsa_');
@@ -37,6 +38,7 @@ export class McpService {
     private readonly manageShipping: ManageShippingTool,
     private readonly adminThemes: AdminThemesTool,
     private readonly adminLocations: AdminLocationsTool,
+    private readonly adminBadWords: AdminBadWordsTool,
   ) {}
 
   // خادم جديد لكل طلب (stateless) — المفتاح يعيش فقط طوال هذا الطلب.
@@ -45,6 +47,7 @@ export class McpService {
     if (isAdminKey(apiKey)) {
       this.adminThemes.register(server, apiKey);
       this.adminLocations.register(server, apiKey);
+      this.adminBadWords.register(server, apiKey);
       return server;
     }
     this.createProduct.register(server, apiKey);

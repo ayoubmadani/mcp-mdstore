@@ -45,6 +45,8 @@ export const MDSTORE_ROUTES = {
   themeCatalog: () => '/theme?limit=200',
   // أدوات مدير المنصة — بمفتاح mdsa_ فقط، والتعديل بـ PIN في كل عملية
   adminPinChallenge: () => '/admin-mcp/pin-challenge',
+  adminBadWords: () => '/admin-mcp/bad-words',
+  adminBadWordsRemove: () => '/admin-mcp/bad-words/remove',
   adminThemeTypes: () => '/admin-mcp/theme-types',
   adminNiches: () => '/admin-mcp/niches',
   adminUpsertNiche: () => '/admin-mcp/niches',

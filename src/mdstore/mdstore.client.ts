@@ -510,6 +510,19 @@ export class MdstoreClient {
   }
 
   /* المواقع (خدمة mdstore-locations) */
+  adminListBadWords(apiKey: string) {
+    return this.request<string[]>(apiKey, 'GET', MDSTORE_ROUTES.adminBadWords());
+  }
+
+  // الخادم يقبل كلمة في كل سطر
+  adminAddBadWords(apiKey: string, words: string[], pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminBadWords(), { words: words.join('\n'), pin, challenge_token: challengeToken });
+  }
+
+  adminRemoveBadWords(apiKey: string, words: string[], pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminBadWordsRemove(), { words: words.join('\n'), pin, challenge_token: challengeToken });
+  }
+
   adminListCountries(apiKey: string) {
     return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminCountries());
   }

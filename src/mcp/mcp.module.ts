@@ -12,6 +12,7 @@ import { ManageThemesTool } from '../tools/manage-themes.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
 import { AdminThemesTool } from '../tools/admin-themes.tool';
 import { AdminLocationsTool } from '../tools/admin-locations.tool';
+import { AdminBadWordsTool } from '../tools/admin-bad-words.tool';
 import { CreateProductTool } from '../tools/create-product.tool';
 import { CreateStoreTool } from '../tools/create-store.tool';
 import { ListStoresTool } from '../tools/list-stores.tool';
@@ -38,6 +39,7 @@ import { McpService } from './mcp.service';
     ManageShippingTool,
     AdminThemesTool,
     AdminLocationsTool,
+    AdminBadWordsTool,
   ],
 })
 export class McpModule {}
