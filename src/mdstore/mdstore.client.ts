@@ -140,6 +140,8 @@ export interface CreateStoreInput {
   products?: StoreProductSeed[];
   name: string;
   subdomain: string;
+  /** مجال المتجر (من list_store_niches) */
+  nicheId?: string;
   language?: string;
   currency?: string;
   cart?: boolean;
@@ -627,6 +629,12 @@ export class MdstoreClient {
   // المتجر يُنشأ أولاً ثم يُطبَّق الثيم — فشل الثيم لا يلغي المتجر، يُرجَع مع الخطأ
   // متجر بلا محتوى تجريبي + ثيم + تصنيفات ومنتجات خاصة بنشاطه (صورها تُحفظ في تخزين المنصة).
   // فشل عنصر (مثلاً حد الخطة) لا يوقف الباقي — يُذكر في النتيجة.
+  async listStoreNiches(apiKey: string) {
+    const res = await this.request<any>(apiKey, 'GET', MDSTORE_ROUTES.storeNiches());
+    const rows: any[] = res?.data ?? (Array.isArray(res) ? res : []);
+    return rows.map((n) => ({ id: n.id, icon: n.icon, ar: n.name_ar, fr: n.name_fr, en: n.name_en }));
+  }
+
   async createStore(apiKey: string, input: CreateStoreInput) {
     const created = await this.createStoreOnly(apiKey, input);
     const storeId: string | undefined = created?.data?.id ?? created?.id;
@@ -707,6 +715,7 @@ export class MdstoreClient {
         country: 'DZ',
         currency: 'DZD',
         cart: input.cart,
+        nicheId: input.nicheId,
         // بدون منتجات وتصنيفات تجريبية — المحتوى الحقيقي يُنشأ بعد المتجر
         skipDemoContent: true,
       }),

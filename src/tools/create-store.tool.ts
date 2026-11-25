@@ -12,6 +12,16 @@ export class CreateStoreTool {
 
   register(server: McpServer, apiKey: string) {
     server.registerTool(
+      'list_store_niches',
+      {
+        title: 'مجالات المتاجر',
+        description: 'يعرض مجالات المتاجر المتاحة (ملابس، إلكترونيات، تجميل…) بمعرّفاتها — لاختيار nicheId عند create_store.',
+        inputSchema: {},
+      },
+      () => toToolResult(() => this.mdstore.listStoreNiches(apiKey)),
+    );
+
+    server.registerTool(
       'create_store',
       {
         title: 'إنشاء متجر',
@@ -48,6 +58,7 @@ export class CreateStoreTool {
           topBarText: z.string().max(120).optional().describe('نص الشريط العلوي'),
           cart: z.boolean().optional().describe('تفعيل السلة (الافتراضي حسب المنصة)'),
           themeId: z.string().uuid().optional().describe('معرّف الثيم الأقرب للنشاط (من list_available_themes)'),
+          nicheId: z.string().uuid().optional().describe('مجال المتجر (ملابس، إلكترونيات…) — المعرّف من list_store_niches، اختر الأقرب لنشاط التاجر'),
           categories: z
             .array(
               z.object({
@@ -94,6 +105,7 @@ export class CreateStoreTool {
               ? { enabled: true, text: input.topBarText, color: input.primaryColor }
               : {},
             themeId: input.themeId,
+            nicheId: input.nicheId,
             categories: input.categories,
             products: input.products,
           }),

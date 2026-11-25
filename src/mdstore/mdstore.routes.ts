@@ -63,6 +63,7 @@ export const MDSTORE_ROUTES = {
   adminCountryRegion: (cc: string) => `/admin-mcp/locations/countries/${encodeURIComponent(cc)}/region`,
   applyTheme: () => '/theme/apply',
   createStore: () => '/stores/create-full',
+  storeNiches: () => '/niches',
   createBuilderPage: () => '/builder-pages',
   updateBuilderPageTree: (pageId: string) =>
     `/builder-pages/${encodeURIComponent(pageId)}/tree`,
