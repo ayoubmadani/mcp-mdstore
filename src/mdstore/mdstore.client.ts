@@ -511,6 +511,28 @@ export class MdstoreClient {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminUpdatePlan(planId), defined({ ...changes, pin, challenge_token: challengeToken }));
   }
 
+  /* المتاجر التجريبية (القراءة بالمفتاح، والتعديل بـ PIN) */
+  adminListDemoStores(apiKey: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminDemoStores());
+  }
+
+  adminListDemoThemes(apiKey: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminDemoThemes());
+  }
+
+  adminGetDemoStore(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminDemoStore(storeId));
+  }
+
+  adminGetDemoProduct(apiKey: string, storeId: string, productId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminDemoStoreAction(storeId, `products/${encodeURIComponent(productId)}`));
+  }
+
+  // action: update | products | products/<id>/remove | categories | categories/<id>/remove | copy-images | email | extend
+  adminDemoStoreWrite(apiKey: string, storeId: string, action: string, body: Record<string, unknown>, pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminDemoStoreAction(storeId, action), defined({ ...body, pin, challenge_token: challengeToken }));
+  }
+
   /* المواقع (خدمة mdstore-locations) */
   adminListBadWords(apiKey: string) {
     return this.request<string[]>(apiKey, 'GET', MDSTORE_ROUTES.adminBadWords());
