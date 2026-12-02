@@ -14,6 +14,7 @@ import { AdminThemesTool } from '../tools/admin-themes.tool';
 import { AdminLocationsTool } from '../tools/admin-locations.tool';
 import { AdminBadWordsTool } from '../tools/admin-bad-words.tool';
 import { AdminDemoStoresTool } from '../tools/admin-demo-stores.tool';
+import { AdminProspectsTool } from '../tools/admin-prospects.tool';
 import { CreateProductTool } from '../tools/create-product.tool';
 import { CreateStoreTool } from '../tools/create-store.tool';
 import { ListStoresTool } from '../tools/list-stores.tool';
@@ -42,6 +43,7 @@ import { McpService } from './mcp.service';
     AdminLocationsTool,
     AdminBadWordsTool,
     AdminDemoStoresTool,
+    AdminProspectsTool,
   ],
 })
 export class McpModule {}

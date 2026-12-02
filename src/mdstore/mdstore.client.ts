@@ -533,6 +533,24 @@ export class MdstoreClient {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminDemoStoreAction(storeId, action), defined({ ...body, pin, challenge_token: challengeToken }));
   }
 
+  /* العملاء المحتملون (نتائج التنقيب) */
+  adminListProspects(apiKey: string, filter: { status?: string; city?: string; q?: string }) {
+    const qs = new URLSearchParams(defined(filter) as Record<string, string>).toString();
+    return this.request(apiKey, 'GET', `${MDSTORE_ROUTES.adminProspects()}${qs ? `?${qs}` : ''}`);
+  }
+
+  adminGetProspect(apiKey: string, id: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.adminProspect(id));
+  }
+
+  adminAddProspects(apiKey: string, items: Record<string, unknown>[], pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.adminProspects(), { items: items.map((i) => defined(i)), pin, challenge_token: challengeToken });
+  }
+
+  adminUpdateProspect(apiKey: string, id: string, changes: Record<string, unknown>, pin: string, challengeToken: string) {
+    return this.request(apiKey, 'POST', `${MDSTORE_ROUTES.adminProspect(id)}/update`, defined({ ...changes, pin, challenge_token: challengeToken }));
+  }
+
   /* المواقع (خدمة mdstore-locations) */
   adminListBadWords(apiKey: string) {
     return this.request<string[]>(apiKey, 'GET', MDSTORE_ROUTES.adminBadWords());
