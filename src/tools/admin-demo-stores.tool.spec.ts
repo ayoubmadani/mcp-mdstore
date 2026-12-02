@@ -62,7 +62,7 @@ describe('AdminDemoStoresTool', () => {
 
   it('create: preview without PIN, then sends store + products', async () => {
     const { call, calls } = await connect();
-    const body = { store: { name: 'Umé' }, products: [{ title: 'زيت الأرغان', price: 1800, images: ['https://cdn.example.com/a.jpg'] }], prospectId: PID };
+    const body = { store: { name: 'Umé', logo: 'https://cdn.example.com/logo.png', cover: 'https://cdn.example.com/cover.jpg' }, products: [{ title: 'زيت الأرغان', price: 1800, images: ['https://cdn.example.com/a.jpg'] }], prospectId: PID };
     expect(await call('admin_create_demo_store', body)).toMatchObject({ status: 'pin_required', change: { store: 'Umé', products: 1, prospectId: PID } });
     expect(calls).toHaveLength(0);
     await call('admin_create_demo_store', { ...body, pin: '123456', challenge_token: 'tok-1' });

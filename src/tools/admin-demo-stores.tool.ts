@@ -77,7 +77,8 @@ export class AdminDemoStoresTool {
           store: z.object({
             name: z.string().min(1).max(100),
             subdomain: z.string().regex(/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/).optional().describe('اختياري؛ يُشتق من الاسم'),
-            logo: z.string().url().optional().describe('رابط https لشعاره الحقيقي'),
+            logo: z.string().url().optional().describe('رابط https لشعاره الحقيقي (صورة حسابه في وادكنيس/إنستغرام/فيسبوك) — يُنسخ إلى خوادمنا'),
+            cover: z.string().url().optional().describe('رابط https لصورة الغلاف (واجهة المتجر): غلاف صفحته أو صورة عريضة حقيقية لمحله/منتجاته — تُنسخ إلى خوادمنا'),
             primaryColor: hex.optional(),
             secondaryColor: hex.optional(),
             contact: z.object({
