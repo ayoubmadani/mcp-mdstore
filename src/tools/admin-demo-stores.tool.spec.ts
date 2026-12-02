@@ -13,6 +13,7 @@ async function connect() {
     adminListDemoStores: async () => [{ id: SID }],
     adminGetDemoStore: async (_k: string, id: string) => ({ id }),
     adminDemoStoreWrite: async (...a: any[]) => { calls.push(a); return { ok: true }; },
+    adminCreateDemoStore: async (...a: any[]) => { calls.push(['create', ...a.slice(1)]); return { id: 'new' }; },
   };
   const server = new McpServer({ name: 't', version: '0' });
   new AdminDemoStoresTool(fake).register(server, 'mdsa_test');
@@ -27,7 +28,7 @@ describe('AdminDemoStoresTool', () => {
   it('registers the demo-store tools', async () => {
     const { client } = await connect();
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
-    expect(names).toEqual(['admin_copy_demo_images', 'admin_extend_demo_store', 'admin_get_demo_product', 'admin_get_demo_store', 'admin_list_demo_stores',
+    expect(names).toEqual(['admin_copy_demo_images', 'admin_create_demo_store', 'admin_extend_demo_store', 'admin_get_demo_product', 'admin_get_demo_store', 'admin_list_demo_stores',
       'admin_list_demo_themes', 'admin_remove_demo_category', 'admin_remove_demo_product', 'admin_save_demo_category', 'admin_save_demo_product',
       'admin_set_demo_email', 'admin_update_demo_store']);
   });
@@ -57,5 +58,14 @@ describe('AdminDemoStoresTool', () => {
       [SID, `products/${PID}/remove`, { productId: PID }, '123456', 'tok-1'],
       [SID, 'extend', { days: 10 }, '123456', 'tok-1'],
     ]);
+  });
+
+  it('create: preview without PIN, then sends store + products', async () => {
+    const { call, calls } = await connect();
+    const body = { store: { name: 'Umé' }, products: [{ title: 'زيت الأرغان', price: 1800, images: ['https://cdn.example.com/a.jpg'] }], prospectId: PID };
+    expect(await call('admin_create_demo_store', body)).toMatchObject({ status: 'pin_required', change: { store: 'Umé', products: 1, prospectId: PID } });
+    expect(calls).toHaveLength(0);
+    await call('admin_create_demo_store', { ...body, pin: '123456', challenge_token: 'tok-1' });
+    expect(calls).toEqual([['create', body, '123456', 'tok-1']]);
   });
 });

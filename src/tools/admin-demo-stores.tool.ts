@@ -64,6 +64,47 @@ export class AdminDemoStoresTool {
     );
 
     server.registerTool(
+      'admin_create_demo_store',
+      {
+        title: 'إنشاء متجر تجريبي بمنتجاته (أدمن)',
+        description:
+          'ينشئ متجراً تجريبياً لتاجر لم يسجّل بعد (7 أيام، غير مفعّل حتى تفعّله بـ admin_update_demo_store.isActive). ' +
+          'المنتجات حقيقية فقط من صفحات التاجر العامة (وادكنيس، إنستغرام، فيسبوك، موقعه): لا تخترع منتجاً ولا سعراً ولا صورة — ' +
+          'منتج بلا سعر معروف أرسله بلا price فيُنشأ مخفياً حتى يكتب التاجر سعره. الصور روابط https تُنسخ إلى خوادمنا (قد يستغرق دقائق). ' +
+          'prospectId (من admin_list_prospects) يربط المتجر بالعميل وتصبح رسالته برابط متجره. ' +
+          'لمتجر وادكنيس كامل فضّل زر الاستيراد في الأدمن (يجلب كل المنتجات من متصفح الأدمن). ' + PIN_HELP,
+        inputSchema: {
+          store: z.object({
+            name: z.string().min(1).max(100),
+            subdomain: z.string().regex(/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/).optional().describe('اختياري؛ يُشتق من الاسم'),
+            logo: z.string().url().optional().describe('رابط https لشعاره الحقيقي'),
+            primaryColor: hex.optional(),
+            secondaryColor: hex.optional(),
+            contact: z.object({
+              phone: z.string().optional(), whatsapp: z.string().optional(), email: z.string().email().optional(),
+              wilaya: z.string().optional(), address: z.string().optional(),
+            }).optional(),
+          }),
+          themeId: z.string().uuid().optional().describe('من admin_list_demo_themes'),
+          language: z.enum(['ar', 'fr', 'en']).optional().describe('لغة المتجر، الافتراضي ar'),
+          email: z.string().email().optional().describe('بريد التاجر إن عُرف — ينتقل إليه المتجر عند تسجيله'),
+          prospectId: z.string().uuid().optional(),
+          products: z.array(z.object({
+            title: z.string().min(1).max(250),
+            description: z.string().max(20000).optional().describe('HTML أو نص'),
+            price: z.number().positive().optional().describe('دج؛ بلا سعر = منتج مخفي'),
+            oldPrice: z.number().positive().optional().describe('السعر قبل التخفيض (أكبر من price)'),
+            images: z.array(z.string().url()).max(6).optional().describe('https، الأولى هي الرئيسية'),
+          })).min(1).max(60),
+          ...PIN_FIELDS,
+        },
+      },
+      ({ pin, challenge_token, ...body }) =>
+        withPin('admin_create_demo_store', { store: body.store.name, products: body.products.length, prospectId: body.prospectId }, pin, challenge_token,
+          (p, t) => this.mdstore.adminCreateDemoStore(apiKey, body, p, t)),
+    );
+
+    server.registerTool(
       'admin_get_demo_store',
       {
         title: 'متجر تجريبي كامل (أدمن)',
