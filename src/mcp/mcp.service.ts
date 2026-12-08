@@ -12,6 +12,7 @@ import { ManageCategoriesTool } from '../tools/manage-categories.tool';
 import { GenerateProductImagesTool } from '../tools/generate-product-images.tool';
 import { ManageDomainsTool } from '../tools/manage-domains.tool';
 import { ManageThemesTool } from '../tools/manage-themes.tool';
+import { StoreDesignTool } from '../tools/store-design.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
 import { AdminThemesTool } from '../tools/admin-themes.tool';
 import { AdminLocationsTool } from '../tools/admin-locations.tool';
@@ -37,6 +38,7 @@ export class McpService {
     private readonly generateProductImages: GenerateProductImagesTool,
     private readonly manageDomains: ManageDomainsTool,
     private readonly manageThemes: ManageThemesTool,
+    private readonly storeDesign: StoreDesignTool,
     private readonly manageShipping: ManageShippingTool,
     private readonly adminThemes: AdminThemesTool,
     private readonly adminLocations: AdminLocationsTool,
@@ -68,6 +70,7 @@ export class McpService {
     this.generateProductImages.register(server, apiKey);
     this.manageDomains.register(server, apiKey);
     this.manageThemes.register(server, apiKey);
+    this.storeDesign.register(server, apiKey);
     this.manageShipping.register(server, apiKey);
     return server;
   }

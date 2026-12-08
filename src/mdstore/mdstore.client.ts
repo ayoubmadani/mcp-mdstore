@@ -385,6 +385,20 @@ export class MdstoreClient {
       .filter((t) => !q || [t.name, t.description, t.slug, t.type, ...t.tags].join(' ').toLowerCase().includes(q));
   }
 
+  // «صمّم متجرك»: المسودة فقط، والنشر بطلب صريح
+  designCatalog(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.storeDesign(storeId, 'catalog'));
+  }
+  designOutline(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.storeDesign(storeId, 'outline'));
+  }
+  designOps(apiKey: string, storeId: string, ops: unknown[]) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.storeDesign(storeId, 'ops'), { ops });
+  }
+  designPublish(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.storeDesign(storeId, 'publish'), {});
+  }
+
   applyTheme(apiKey: string, storeId: string, themeId: string) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.applyTheme(), { storeId, themeId });
   }

@@ -68,6 +68,8 @@ export const MDSTORE_ROUTES = {
   adminProspects: () => '/admin-mcp/prospects',
   adminProspect: (id: string) => `/admin-mcp/prospects/${encodeURIComponent(id)}`,
   applyTheme: () => '/theme/apply',
+  storeDesign: (storeId: string, part: 'catalog' | 'outline' | 'ops' | 'publish') =>
+    `/stores/${encodeURIComponent(storeId)}/design-api/${part}`,
   createStore: () => '/stores/create-full',
   storeNiches: () => '/niches',
   createBuilderPage: () => '/builder-pages',
