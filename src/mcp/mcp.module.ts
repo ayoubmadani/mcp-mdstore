@@ -10,6 +10,7 @@ import { GenerateProductImagesTool } from '../tools/generate-product-images.tool
 import { ManageDomainsTool } from '../tools/manage-domains.tool';
 import { ManageThemesTool } from '../tools/manage-themes.tool';
 import { StoreDesignTool } from '../tools/store-design.tool';
+import { AdminThemeDesignTool } from '../tools/admin-theme-design.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
 import { AdminThemesTool } from '../tools/admin-themes.tool';
 import { AdminLocationsTool } from '../tools/admin-locations.tool';
@@ -46,6 +47,7 @@ import { McpService } from './mcp.service';
     AdminBadWordsTool,
     AdminDemoStoresTool,
     AdminProspectsTool,
+    AdminThemeDesignTool,
   ],
 })
 export class McpModule {}

@@ -474,6 +474,11 @@ export class MdstoreClient {
   /* مدير المنصة (مفتاح mdsa_) */
 
   // أسماء الرموز المطلوبة (مثل ZZMMHH) + توكن التحدّي — صالح 5 دقائق ولعملية واحدة
+  // ثيم من الصفر: /admin-mcp/theme-design/<path>
+  adminThemeDesign(apiKey: string, method: 'GET' | 'POST', path: string, body?: unknown) {
+    return this.request(apiKey, method, `/admin-mcp/theme-design/${path.split('/').map(encodeURIComponent).join('/')}`, body);
+  }
+
   adminPinChallenge(apiKey: string) {
     return this.request<{ label: string; challenge_token: string }>(apiKey, 'POST', MDSTORE_ROUTES.adminPinChallenge());
   }
