@@ -70,8 +70,6 @@ export const MDSTORE_ROUTES = {
   applyTheme: () => '/theme/apply',
   storeDesign: (storeId: string, part: 'catalog' | 'outline' | 'ops' | 'publish' | 'readiness') =>
     `/stores/${encodeURIComponent(storeId)}/design-api/${part}`,
-  codeTheme: (storeId: string, part: 'guide' | 'versions' | 'activate' | 'deactivate') =>
-    `/stores/${encodeURIComponent(storeId)}/code-theme/${part}`,
   uploadSessions: (storeId: string, rest = '') => `/stores/${encodeURIComponent(storeId)}/upload-sessions${rest}`,
   createStore: () => '/stores/create-full',
   storeNiches: () => '/niches',

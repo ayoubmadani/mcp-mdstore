@@ -401,22 +401,6 @@ export class MdstoreClient {
   designPublish(apiKey: string, storeId: string) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.storeDesign(storeId, 'publish'), {});
   }
-  // «ثيم بالكود»: الدليل، إرسال نسخة (بناء + فحص)، النسخ، النشر، الرجوع للحاويات
-  codeThemeGuide(apiKey: string, storeId: string) {
-    return this.request(apiKey, 'GET', MDSTORE_ROUTES.codeTheme(storeId, 'guide'));
-  }
-  codeThemeSubmit(apiKey: string, storeId: string, files: Record<string, string>) {
-    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'versions'), { files });
-  }
-  codeThemeVersions(apiKey: string, storeId: string) {
-    return this.request(apiKey, 'GET', MDSTORE_ROUTES.codeTheme(storeId, 'versions'));
-  }
-  codeThemeActivate(apiKey: string, storeId: string, version: string) {
-    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'activate'), { version });
-  }
-  codeThemeDeactivate(apiKey: string, storeId: string) {
-    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'deactivate'), {});
-  }
   // رابط رفع الصور (صفحة بمجلدات + QR للهاتف) وما رُفع فيه
   createUploadLink(apiKey: string, storeId: string, purpose?: string, folders?: { name: string; kind?: string }[], hours?: number) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.uploadSessions(storeId), defined({ purpose, folders, hours }));

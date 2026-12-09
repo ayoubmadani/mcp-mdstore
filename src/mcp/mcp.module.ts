@@ -10,7 +10,6 @@ import { ManageCategoriesTool } from '../tools/manage-categories.tool';
 import { GenerateProductImagesTool } from '../tools/generate-product-images.tool';
 import { ManageDomainsTool } from '../tools/manage-domains.tool';
 import { StoreDesignTool } from '../tools/store-design.tool';
-import { CodeThemeTool } from '../tools/code-theme.tool';
 import { UploadsTool } from '../tools/uploads.tool';
 import { AdminThemeDesignTool } from '../tools/admin-theme-design.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
@@ -42,7 +41,6 @@ import { McpService } from './mcp.service';
     GenerateProductImagesTool,
     ManageDomainsTool,
     StoreDesignTool,
-    CodeThemeTool,
     UploadsTool,
     ManageShippingTool,
     AdminThemesTool,

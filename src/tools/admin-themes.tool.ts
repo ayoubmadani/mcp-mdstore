@@ -92,7 +92,7 @@ export class AdminThemesTool {
         description:
           'يعدّل خطة اشتراك: الأسعار، التفعيل، و/أو الحدود. features جزئية — يُغيَّر فقط ما تمرّره ' +
           '(storeNumber، productNumber، productImagesNumber، totalImagesNumber، landingPageNumber، domainNumber، maxMembers، aliexpressImportsPerDay، shippingProfileNumber، imagePagesPerMonth، ' +
-          'pixelFacebookNumber، pixelTiktokNumber، isNtfy، codeThemes (ثيم بالكود)، commission). يؤثر على كل المشتركين في الخطة. ' + PIN_HELP,
+          'pixelFacebookNumber، pixelTiktokNumber، isNtfy، commission). يؤثر على كل المشتركين في الخطة. ' + PIN_HELP,
         inputSchema: {
           planId: z.string().uuid().describe('من admin_list_plans'),
           monthlyPrice: z.number().min(0).optional(),
@@ -113,7 +113,6 @@ export class AdminThemesTool {
               pixelFacebookNumber: z.number().int().min(0).optional(),
               pixelTiktokNumber: z.number().int().min(0).optional(),
               isNtfy: z.boolean().optional(),
-              codeThemes: z.boolean().optional(),
               commission: z.number().min(0).optional(),
             })
             .optional(),
