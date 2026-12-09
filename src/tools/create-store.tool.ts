@@ -34,10 +34,7 @@ export class CreateStoreTool {
           '(2) اختر لوناً أساسياً وثانوياً متناسقين مع النشاط والصورة. ' +
           '(3) اكتب عنوان هيرو قصيراً جذاباً ووصفاً من سطر واحد بلغة المتجر. ' +
           '(4) نص شريط علوي قصير (مثل التوصيل/الدفع عند الاستلام). ' +
-          '(5) قبل الإنشاء استدعِ list_available_themes، واختر الثيم الأقرب لنشاط المتجر حسب الوصف والوسوم ومرّر themeId؛ ' +
-          'إذا لم يوجد ثيم مناسب أو القائمة فارغة فاترك themeId ليأخذ الثيم الافتراضي، ثم استدعِ browse_theme_catalog ' +
-          'واقترح على المستخدم 2 إلى 3 ثيمات من المعرض تناسب نشاط متجره (الاسم، السعر، لماذا يناسب) يمكنه شراؤها من صفحة القوالب. ' +
-          'اذكر للمستخدم الثيم الذي اخترته. ' +
+          '(5) المتجر يبدأ بثيم Vitrine Couleurs (الثيم الوحيد)، وتصميمه الخاص يُبنى لاحقاً بأدوات التصميم (get_design_catalog ثم edit_store_design). ' +
           '(6) بعد الإنشاء استدعِ update_store_seo بعنوان Google (30–60 حرفاً) ووصف (70–160 حرفاً) بلغة المتجر يناسبان نشاطه. ' +
           '(6) المتجر يُنشأ بدون أي تصنيفات أو منتجات تجريبية، فاملأه بمحتوى حقيقي خاص بنشاطه: ' +
           '2 إلى 5 تصنيفات (categories) و 4 إلى 8 منتجات (products) واقعية لهذا النشاط بالضبط، ' +
@@ -57,7 +54,6 @@ export class CreateStoreTool {
           heroSubtitle: z.string().max(250).optional().describe('وصف الهيرو'),
           topBarText: z.string().max(120).optional().describe('نص الشريط العلوي'),
           cart: z.boolean().optional().describe('تفعيل السلة (الافتراضي حسب المنصة)'),
-          themeId: z.string().uuid().optional().describe('معرّف الثيم الأقرب للنشاط (من list_available_themes)'),
           nicheId: z.string().uuid().optional().describe('مجال المتجر (ملابس، إلكترونيات…) — المعرّف من list_store_niches، اختر الأقرب لنشاط التاجر'),
           categories: z
             .array(
@@ -104,7 +100,6 @@ export class CreateStoreTool {
             topBar: input.topBarText
               ? { enabled: true, text: input.topBarText, color: input.primaryColor }
               : {},
-            themeId: input.themeId,
             nicheId: input.nicheId,
             categories: input.categories,
             products: input.products,

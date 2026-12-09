@@ -56,37 +56,6 @@ export class AdminThemesTool {
       });
 
     server.registerTool(
-      'admin_list_theme_notes',
-      {
-        title: 'ملاحظات ثيم للتاجر (أدمن)',
-        description: 'يعرض ملاحظات الثيم التي تظهر للتاجر في إطار الثيم المفعّل بلوحة التحكم (كيف يظهر الثيم بأفضل شكل).',
-        inputSchema: { themeId: z.string().uuid().describe('من admin_list_themes') },
-      },
-      ({ themeId }) => toToolResult(() => this.mdstore.adminThemeNotes(apiKey, themeId)),
-    );
-
-    server.registerTool(
-      'admin_set_theme_notes',
-      {
-        title: 'كتابة ملاحظات ثيم للتاجر (أدمن)',
-        description:
-          'يستبدل كل ملاحظات الثيم بالقائمة المعطاة (بالترتيب). كل ملاحظة نص قصير عملي للتاجر بالعربية والفرنسية والإنجليزية ' +
-          '(مثل: «صور بخلفية شفافة تظهر كزجاجات في الواجهة»). قائمة فارغة = حذف كل الملاحظات. ' + PIN_HELP,
-        inputSchema: {
-          themeId: z.string().uuid().describe('من admin_list_themes'),
-          notes: z.array(z.object({
-            text_ar: z.string().min(1).max(1000),
-            text_fr: z.string().max(1000).optional(),
-            text_en: z.string().max(1000).optional(),
-          })).max(20),
-          ...PIN_FIELDS,
-        },
-      },
-      ({ themeId, notes, pin, challenge_token }) =>
-        withPin('admin_set_theme_notes', { themeId, notes }, pin, challenge_token, (p, t) => this.mdstore.adminSetThemeNotes(apiKey, themeId, notes, p, t)),
-    );
-
-    server.registerTool(
       'admin_upsert_niche',
       {
         title: 'إنشاء مجال أو تعديله (أدمن)',
@@ -107,37 +76,6 @@ export class AdminThemesTool {
     );
 
     server.registerTool(
-      'admin_list_themes',
-      {
-        title: 'كل الثيمات (أدمن)',
-        description: 'يعرض كل الثيمات حتى غير المفعّلة: id، slug، الاسم، السعر، مفعّل أم لا، النوع، والخطط التي تشمله. استعمله لإيجاد themeId.',
-        inputSchema: { search: z.string().optional().describe('بحث بالاسم (3 لغات) أو slug') },
-      },
-      ({ search }) => toToolResult(() => this.mdstore.adminListThemes(apiKey, search)),
-    );
-
-    server.registerTool(
-      'admin_update_theme',
-      {
-        title: 'تعديل ثيم: السعر، التفعيل، المجالات، التجربة، البريد (أدمن)',
-        description: 'يغيّر سعر شراء ثيم (دج، 0 = مجاني) و/أو يفعّله أو يعطّله، و/أو مجالاته (من admin_list_niches)، و/أو يطلقه من مرحلة التجربة (isTesting=false)، و/أو يخصصه لتاجر ببريده. ' + PIN_HELP,
-        inputSchema: {
-          themeId: z.string().uuid().describe('من admin_list_themes'),
-          price: z.number().min(0).optional().describe('السعر الجديد (دج)'),
-          isActive: z.boolean().optional().describe('true لإظهاره في المعرض، false لإخفائه'),
-          nicheId: z.string().uuid().nullable().optional().describe('المجال الأساسي (null = عام يناسب كل المجالات)'),
-          secondaryNicheIds: z.array(z.string().uuid()).optional().describe('المجالات الثانوية (تستبدل القائمة كلها)'),
-          isTesting: z.boolean().optional().describe('false = إطلاق الثيم للتجار، true = إعادته لمرحلة التجربة (مخفي)'),
-          ownerEmail: z.string().email().nullable().optional().describe('ثيم مخصص لتاجر واحد (بريده)؛ null = للجميع'),
-          ...PIN_FIELDS,
-        },
-      },
-      ({ themeId, price, isActive, nicheId, secondaryNicheIds, isTesting, ownerEmail, pin, challenge_token }) =>
-        withPin('admin_update_theme', { themeId, price, isActive, nicheId, secondaryNicheIds, isTesting, ownerEmail }, pin, challenge_token,
-          (p, t) => this.mdstore.adminUpdateTheme(apiKey, themeId, { price, isActive, nicheId, secondaryNicheIds, isTesting, ownerEmail }, p, t)),
-    );
-
-    server.registerTool(
       'admin_list_plans',
       {
         title: 'خطط الاشتراك (أدمن)',
@@ -154,7 +92,7 @@ export class AdminThemesTool {
         description:
           'يعدّل خطة اشتراك: الأسعار، التفعيل، و/أو الحدود. features جزئية — يُغيَّر فقط ما تمرّره ' +
           '(storeNumber، productNumber، productImagesNumber، totalImagesNumber، landingPageNumber، domainNumber، maxMembers، aliexpressImportsPerDay، shippingProfileNumber، imagePagesPerMonth، ' +
-          'pixelFacebookNumber، pixelTiktokNumber، isNtfy، commission). يؤثر على كل المشتركين في الخطة. ' + PIN_HELP,
+          'pixelFacebookNumber، pixelTiktokNumber، isNtfy، codeThemes (ثيم بالكود)، commission). يؤثر على كل المشتركين في الخطة. ' + PIN_HELP,
         inputSchema: {
           planId: z.string().uuid().describe('من admin_list_plans'),
           monthlyPrice: z.number().min(0).optional(),
@@ -175,6 +113,7 @@ export class AdminThemesTool {
               pixelFacebookNumber: z.number().int().min(0).optional(),
               pixelTiktokNumber: z.number().int().min(0).optional(),
               isNtfy: z.boolean().optional(),
+              codeThemes: z.boolean().optional(),
               commission: z.number().min(0).optional(),
             })
             .optional(),
@@ -184,25 +123,6 @@ export class AdminThemesTool {
       ({ planId, pin, challenge_token, ...changes }) =>
         withPin('admin_update_plan', { planId, ...changes }, pin, challenge_token,
           (p, t) => this.mdstore.adminUpdatePlan(apiKey, planId, changes, p, t)),
-    );
-
-    server.registerTool(
-      'admin_set_plan_themes',
-      {
-        title: 'إضافة/إزالة ثيمات من خطة (أدمن)',
-        description:
-          'يضيف ثيمات إلى خطة (يصبح متاحاً مجاناً لكل مشتركيها) أو يزيلها منها. ثيمات custom و testing لا تظهر للتجار حتى لو أُضيفت. ' +
-          'النتيجة لكل ثيم ok أو error. ' + PIN_HELP,
-        inputSchema: {
-          planId: z.string().uuid().describe('من admin_list_plans'),
-          action: z.enum(['add', 'remove']),
-          themeIds: z.array(z.string().uuid()).min(1).max(100).describe('من admin_list_themes'),
-          ...PIN_FIELDS,
-        },
-      },
-      ({ planId, action, themeIds, pin, challenge_token }) =>
-        withPin('admin_set_plan_themes', { planId, action, themeIds }, pin, challenge_token,
-          (p, t) => this.mdstore.adminSetPlanThemes(apiKey, planId, action, themeIds, p, t)),
     );
 
     server.registerTool(
@@ -217,92 +137,5 @@ export class AdminThemesTool {
       () => toToolResult(() => this.mdstore.adminPinChallenge(apiKey)),
     );
 
-    server.registerTool(
-      'admin_publish_theme_code',
-      {
-        title: 'رفع كود ثيم (أدمن)',
-        description:
-          'يرفع كود ثيم: ملف TSX واحد كامل يتبع skill «mdstore-theme-creator» (اقرأها والقالب المرجعي قبل الكتابة). ' +
-          'الاستيرادات المسموحة فقط: react، react-dom، next/link، next/image، next/navigation، axios، zustand، zustand/middleware، ' +
-          'lucide-react، framer-motion، isomorphic-dompurify، uuid، @mdstore/theme-kit (لا @/ ولا ملفات أخرى). ' +
-          'يصدّر default و Home و Details و Cart و StaticPage (و Success اختياري). ' +
-          'إلزامي: ar/fr/en، الشحن بـ storeId، الإضافات، ولاية واحدة تُختار وتُقفل، نوع التوصيل حسب الولاية (deliveryShown + data-delivery-option). ' +
-          'السرعة: أيقونات lucide بالاسم فقط (لا import * as) فيدمج الخادم المستعمل منها فقط؛ تجنّب framer-motion (ثقيلة) واستعمل CSS؛ ' +
-          'الهيرو وصورة المنتج الرئيسية fetchPriority="high" وباقي الصور loading="lazy"؛ لا حركة infinite أو blur على مساحات كبيرة. ' +
-          'الخادم يفحص الاستيرادات والـ exports، يبنيه (minify)، ويرفعه إلى themes/<slug>.js — ' +
-          'وإن فشل يرجع الخطأ ورقم السطر فأصلحه وأعد الرفع (بتحدٍّ جديد). الـ slug يجب أن يكون لثيم موجود (admin_create_theme). ' +
-          'خطوات: admin_request_pin ← اطلب الـ PIN من المستخدم ← هذه الأداة مع pin و challenge_token. ' +
-          'لا تكتب الكود في رد المحادثة — مرّره هنا مباشرة.',
-        inputSchema: {
-          slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).describe('slug الثيم (موجود مسبقاً)'),
-          code: z.string().min(200).max(600_000).describe('كود TSX الكامل للثيم'),
-          pin: z.string().regex(/^\d{6}$/).describe('رمز PIN من 6 أرقام يعطيه المستخدم'),
-          challenge_token: z.string().describe('من admin_request_pin'),
-        },
-      },
-      ({ slug, code, pin, challenge_token }) =>
-        toToolResult(() => this.mdstore.adminPublishThemeCode(apiKey, slug, code, pin, challenge_token)),
-    );
-
-    server.registerTool(
-      'admin_create_theme',
-      {
-        title: 'إنشاء ثيم (أدمن)',
-        description:
-          'ينشئ سجل ثيم جديد في المنصة (غير مفعّل حتى يُرفع ملفه ويُفعَّل من لوحة الأدمن). ' +
-          'المستخدم يعطي فكرة القالب فقط (مثلاً: «قالب لمحلات الحلويات») وأنت تصنع كل الحقول بنفسك: ' +
-          'اسم جذاب بالعربية والفرنسية والإنجليزية بصيغة «قالب …» / «Thème …» / «… Theme»، ' +
-          'وصف تسويقي قصير لكل لغة يذكر النشاط المستهدف، slug إنجليزي بشرطات ينتهي بـ -theme، ' +
-          '3 إلى 6 وسوم إنجليزية بشرطات، صورة معاينة من images.unsplash.com تناسب النشاط (بصيغة ?w=800)، ' +
-          'و nicheId (المجال الأساسي الذي صُمم له) و secondaryNicheIds (مجالات يناسبها أيضاً) من admin_list_niches — استدعها أولاً؛ ثيم عام لكل المتاجر = بلا nicheId. ' +
-          'الثيم يُنشأ دائماً غير مفعّل و«في مرحلة التجربة» (مخفي عن التجار)؛ يُطلق لاحقاً من لوحة الأدمن أو بـ admin_update_theme (isTesting=false). السعر 0 ما لم يحدد المستخدم غيره. ' +
-          'اعرض الـ JSON على المستخدم قبل طلب الـ PIN. ' +
-          'يحتاج PIN جديداً في كل مرة: استدعِ الأداة أولاً بدون pin و challenge_token فترجع أسماء الرموز ' +
-          '(مثل ZZMMHH) و challenge_token. اطلب من المستخدم رمز PIN لهذه الأسماء — لا تخمّن الرمز ولا تعِد استعمال رمز سابق — ' +
-          'ثم أعد الاستدعاء بنفس بيانات الثيم مع pin و challenge_token. التحدّي صالح 5 دقائق ولعملية واحدة.',
-        inputSchema: {
-          name_en: z.string().min(1).max(200).describe('الاسم بالإنجليزية، مثل: Sweet Delights Pastry Theme'),
-          name_ar: z.string().min(1).max(200).describe('الاسم بالعربية، مثل: قالب حلويات المذاق الرفيع'),
-          name_fr: z.string().min(1).max(200).describe('الاسم بالفرنسية، مثل: Thème Douceurs & Pâtisserie'),
-          slug: z
-            .string()
-            .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
-            .optional()
-            .describe('يطابق اسم ملف الثيم؛ يُشتق من name_en إن لم يُعطَ (مثل sweet-delights-pastry-theme)'),
-          price: z.number().min(0).optional().describe('السعر (الافتراضي 0 = مجاني)'),
-          desc_en: z.string().min(1).describe('وصف تسويقي قصير بالإنجليزية'),
-          desc_ar: z.string().min(1).describe('وصف تسويقي قصير بالعربية'),
-          desc_fr: z.string().min(1).describe('وصف تسويقي قصير بالفرنسية'),
-          imageUrl: z.string().url().describe('صورة معاينة من images.unsplash.com تناسب النشاط'),
-          tag: z.array(z.string()).max(8).optional().describe('3-6 وسوم إنجليزية بشرطات، مثل pastry, sweets, warm-colors'),
-          nicheId: z.string().uuid().optional().describe('المجال الأساسي (من admin_list_niches)؛ بلا = ثيم عام'),
-          secondaryNicheIds: z.array(z.string().uuid()).optional().describe('مجالات ثانوية يناسبها الثيم أيضاً'),
-          pin: z.string().regex(/^\d{6}$/).optional().describe('رمز PIN من 6 أرقام يعطيه المستخدم لهذا التحدّي'),
-          challenge_token: z.string().optional().describe('التوكن الذي أرجعته الأداة في الاستدعاء الأول'),
-        },
-      },
-      ({ pin, challenge_token, ...input }) =>
-        toToolResult(async () => {
-          const theme = {
-            ...input,
-            slug: input.slug ?? slugify(input.name_en),
-            price: input.price ?? 0,
-            tag: input.tag ?? [],
-          };
-          if (!pin || !challenge_token) {
-            const { label, challenge_token: token } = await this.mdstore.adminPinChallenge(apiKey);
-            return {
-              status: 'pin_required',
-              theme,
-              challenge: label,
-              challenge_token: token,
-              instructions:
-                `اعرض بيانات الثيم أعلاه على المستخدم، واطلب منه رمز PIN للتحدّي ${label} (6 أرقام)، ` +
-                'ثم أعد استدعاء admin_create_theme بنفس البيانات مع pin و challenge_token. صالح 5 دقائق.',
-            };
-          }
-          return this.mdstore.adminCreateTheme(apiKey, theme, pin, challenge_token);
-        }),
-    );
   }
 }

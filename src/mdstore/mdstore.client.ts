@@ -86,6 +86,9 @@ export interface UpdateStoreInput {
   primaryColor?: string;
   secondaryColor?: string;
   heroImageUrl?: string;
+  heroMobileImageUrl?: string;
+  logoUrl?: string;
+  faviconUrl?: string;
   heroTitle?: string;
   heroSubtitle?: string;
   topBarText?: string;
@@ -228,8 +231,8 @@ export class MdstoreClient {
     const s = res?.data ?? res;
     return {
       id: s.id, name: s.name, subdomain: s.subdomain, language: s.language, currency: s.currency,
-      design: s.design && { primaryColor: s.design.primaryColor, secondaryColor: s.design.secondaryColor, logoUrl: s.design.logoUrl },
-      hero: s.hero && { imageUrl: s.hero.imageUrl, title: s.hero.title, subtitle: s.hero.subtitle },
+      design: s.design && { primaryColor: s.design.primaryColor, secondaryColor: s.design.secondaryColor, logoUrl: s.design.logoUrl, faviconUrl: s.design.faviconUrl },
+      hero: s.hero && { imageUrl: s.hero.imageUrl, mobileImageUrl: s.hero.mobileImageUrl, title: s.hero.title, subtitle: s.hero.subtitle },
       topBar: s.topBar && { enabled: s.topBar.enabled, text: s.topBar.text },
       contact: s.contact && { phone: s.contact.phone, whatsapp: s.contact.whatsapp, email: s.contact.email },
     };
@@ -242,8 +245,8 @@ export class MdstoreClient {
       const cur = await this.getStore(apiKey, storeId);
       body.store = defined({ name: input.name ?? cur.name, subdomain: cur.subdomain, language: input.language });
     }
-    const design = defined({ primaryColor: input.primaryColor, secondaryColor: input.secondaryColor });
-    const hero = defined({ imageUrl: input.heroImageUrl, title: input.heroTitle, subtitle: input.heroSubtitle });
+    const design = defined({ primaryColor: input.primaryColor, secondaryColor: input.secondaryColor, logoUrl: input.logoUrl, faviconUrl: input.faviconUrl });
+    const hero = defined({ imageUrl: input.heroImageUrl, mobileImageUrl: input.heroMobileImageUrl, title: input.heroTitle, subtitle: input.heroSubtitle });
     const topBar = defined({ text: input.topBarText, enabled: input.topBarEnabled ?? (input.topBarText ? true : undefined) });
     const contact = defined({ phone: input.phone, whatsapp: input.whatsapp, email: input.email });
     if (Object.keys(design).length) body.design = design;
@@ -397,6 +400,40 @@ export class MdstoreClient {
   }
   designPublish(apiKey: string, storeId: string) {
     return this.request(apiKey, 'POST', MDSTORE_ROUTES.storeDesign(storeId, 'publish'), {});
+  }
+  // «ثيم بالكود»: الدليل، إرسال نسخة (بناء + فحص)، النسخ، النشر، الرجوع للحاويات
+  codeThemeGuide(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.codeTheme(storeId, 'guide'));
+  }
+  codeThemeSubmit(apiKey: string, storeId: string, files: Record<string, string>) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'versions'), { files });
+  }
+  codeThemeVersions(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.codeTheme(storeId, 'versions'));
+  }
+  codeThemeActivate(apiKey: string, storeId: string, version: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'activate'), { version });
+  }
+  codeThemeDeactivate(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.codeTheme(storeId, 'deactivate'), {});
+  }
+  // رابط رفع الصور (صفحة بمجلدات + QR للهاتف) وما رُفع فيه
+  createUploadLink(apiKey: string, storeId: string, purpose?: string, folders?: { name: string; kind?: string }[], hours?: number) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.uploadSessions(storeId), defined({ purpose, folders, hours }));
+  }
+  listUploads(apiKey: string, storeId: string, token: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.uploadSessions(storeId, `/${encodeURIComponent(token)}`));
+  }
+  uploadThumbs(apiKey: string, storeId: string, token: string, folderId?: string, offset = 0) {
+    const qs = new URLSearchParams({ offset: String(offset), limit: '12', ...(folderId ? { folderId } : {}) });
+    return this.request<any>(apiKey, 'GET', MDSTORE_ROUTES.uploadSessions(storeId, `/${encodeURIComponent(token)}/thumbs?${qs}`));
+  }
+  organizeUploads(apiKey: string, storeId: string, token: string, groups: unknown[]) {
+    return this.request(apiKey, 'POST', MDSTORE_ROUTES.uploadSessions(storeId, `/${encodeURIComponent(token)}/organize`), { groups });
+  }
+  // جاهزية المتجر للبيع: الناقص + الأداة التي تكمله + الخطة (حد المتاجر)
+  storeReadiness(apiKey: string, storeId: string) {
+    return this.request(apiKey, 'GET', MDSTORE_ROUTES.storeDesign(storeId, 'readiness'));
   }
 
   applyTheme(apiKey: string, storeId: string, themeId: string) {
@@ -807,6 +844,21 @@ export class MdstoreClient {
   }
 
   // المفتاح يُمرَّر كما هو في كل طلب، ولا يُخزَّن ولا يُسجَّل.
+  // ربط بزر (OAuth): تبديل الرمز/refresh_token بالتوكن — بلا مفتاح، الرد كما هو (نجاحاً أو خطأ OAuth)
+  async oauthToken(body: Record<string, unknown>): Promise<{ status: number; data: unknown }> {
+    try {
+      const res = await firstValueFrom(this.http.post('/oauth/token', body));
+      return { status: 200, data: res.data };
+    } catch (err) {
+      if (isAxiosError(err) && err.response) {
+        const m = (err.response.data as any)?.message;
+        const data = m && typeof m === 'object' && m.error ? m : { error: 'invalid_grant', error_description: typeof m === 'string' ? m : 'failed' };
+        return { status: err.response.status === 429 ? 429 : 400, data };
+      }
+      return { status: 502, data: { error: 'server_error' } };
+    }
+  }
+
   private async request<T = unknown>(
     apiKey: string,
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',

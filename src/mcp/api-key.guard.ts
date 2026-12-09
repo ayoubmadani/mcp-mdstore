@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { PUBLIC_URL } from './oauth.controller';
 
 export type RequestWithApiKey = Request & { mdstoreApiKey: string };
 
@@ -31,6 +32,8 @@ export class ApiKeyGuard implements CanActivate {
     const key = cleaned.find((v) => v.startsWith('mdk_') || v.startsWith('mdsa_')) ?? cleaned.find((v) => v.length > 0);
 
     if (!key) {
+      // ربط بزر: Claude يقرأ هذه الترويسة فيبدأ OAuth
+      context.switchToHttp().getResponse().set('WWW-Authenticate', `Bearer resource_metadata="${PUBLIC_URL}/.well-known/oauth-protected-resource"`);
       throw new UnauthorizedException(
         'مفتاح API مفقود. استعمل الرابط https://<الخادم>/mcp/<المفتاح> أو الترويسة Authorization: Bearer <المفتاح> — ولّد المفتاح من لوحة تحكم MdStore.',
       );

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { OAuthController } from './oauth.controller';
 import { MdstoreModule } from '../mdstore/mdstore.module';
 import { CreateLandingPageTool } from '../tools/create-landing-page.tool';
 import { ImportProductFromLinkTool } from '../tools/import-product-from-link.tool';
@@ -8,8 +9,9 @@ import { SplitTestsTool } from '../tools/split-tests.tool';
 import { ManageCategoriesTool } from '../tools/manage-categories.tool';
 import { GenerateProductImagesTool } from '../tools/generate-product-images.tool';
 import { ManageDomainsTool } from '../tools/manage-domains.tool';
-import { ManageThemesTool } from '../tools/manage-themes.tool';
 import { StoreDesignTool } from '../tools/store-design.tool';
+import { CodeThemeTool } from '../tools/code-theme.tool';
+import { UploadsTool } from '../tools/uploads.tool';
 import { AdminThemeDesignTool } from '../tools/admin-theme-design.tool';
 import { ManageShippingTool } from '../tools/manage-shipping.tool';
 import { AdminThemesTool } from '../tools/admin-themes.tool';
@@ -25,7 +27,7 @@ import { McpService } from './mcp.service';
 
 @Module({
   imports: [MdstoreModule],
-  controllers: [McpController],
+  controllers: [McpController, OAuthController],
   providers: [
     McpService,
     CreateProductTool,
@@ -39,8 +41,9 @@ import { McpService } from './mcp.service';
     ManageCategoriesTool,
     GenerateProductImagesTool,
     ManageDomainsTool,
-    ManageThemesTool,
     StoreDesignTool,
+    CodeThemeTool,
+    UploadsTool,
     ManageShippingTool,
     AdminThemesTool,
     AdminLocationsTool,
